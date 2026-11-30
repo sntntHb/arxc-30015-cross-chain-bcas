@@ -50,5 +50,6 @@ python3 verify_adversarial_traces.py
 - [`verify_adversarial_traces.py`](verify_adversarial_traces.py) — Deterministic exact `Fraction` + 25-point CRR + 12-trace mempool + multi-session draining verifier
 - [`trace_report.json`](trace_report.json) — Deterministic output of `verify_adversarial_traces.py`
 - [`paper/ARXC30015_BCAS.md`](paper/ARXC30015_BCAS.md) — Technical report & theorem index
+- [`paper/cross_chain_bcas.tex`](paper/cross_chain_bcas.tex) — Standalone LaTeX manuscript
 - [`.github/workflows/verify.yml`](.github/workflows/verify.yml) — Automated CI (Lean 4 static scan + compile + nonce-signed axiom audit + Python trace verifier)
 - [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json) — Citation & Zenodo archival metadata
