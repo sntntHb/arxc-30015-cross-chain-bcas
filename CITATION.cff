@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization or adversarial trace verifier, please cite it using these metadata."
+title: "Formal Lean 4.36.0 Resolution & Adversarial Trace Verifier for Cross-Chain Atomic Swap Open Problems (ARXC-30015 / ARXC-30015-B1)"
+type: software
+authors:
+  - alias: "sntntHb"
+version: "1.0.0"
+date-released: "2026-12-01"
+repository-code: "https://github.com/sntntHb/arxc-30015-cross-chain-bcas"
+license: "MIT"
+keywords:
+  - "cross-chain protocols"
+  - "atomic swaps"
+  - "Lean 4"
+  - "formal verification"
+  - "ARXC-30015"

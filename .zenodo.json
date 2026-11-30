@@ -1,0 +1,41 @@
+{
+  "title": "Formal Lean 4.36.0 Resolution & Adversarial Trace Verifier for Cross-Chain Atomic Swap Open Problems (ARXC-30015 / ARXC-30015-B1)",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "sntntHb"
+    }
+  ],
+  "description": "Machine-checked Lean 4.36.0 formalization (CrossChainProtocol.lean, zero external imports, 614 declarations, zero sorry, standard axioms [propext, Classical.choice, Quot.sound] only) and deterministic exact-rational / adversarial trace verifier (verify_adversarial_traces.py) resolving the formally verifiable core (Sections 3 and 5) of Eizinger, Hoenisch, and del Pino, 'Open problems in cross-chain protocols' (arXiv:2101.12412v1) under the anti-loophole benchmark ARXC-30015-B1 via Bidirectional Collateralized & Fee-Adaptive Atomic Swaps (BCAS). Proves: (1) exact zero-rate CRR martingale reduction amSwap(S0, D, pi, n, S0) = eurPut(S0 - D, n, S0) - pi, standard HTLC positive free American option, and <= 0 net abort profit under full collateral (D >= S0, pi = 0) and hybrid BCAS (pi >= eurPut(S0 - D)); (2) bounded 6-block Anchor-CPFP / BIP-125 RBF liveness under arbitrary 20x mempool spikes up to 200 sat/vB with counterparty sweep unreachable; (3) <= 2x (and <= 1x under V <= K) multi-session parallel lockup symmetry eliminating m >= 10 liquidity draining.",
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "cross-chain protocols",
+    "atomic swaps",
+    "HTLC",
+    "free option problem",
+    "fee spikes",
+    "CPFP",
+    "RBF",
+    "Lean 4",
+    "formal verification",
+    "ARXC-30015"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2101.12412v1",
+      "relation": "references",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "arXiv:1907.11622",
+      "relation": "references",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "arXiv:2105.05913",
+      "relation": "references",
+      "scheme": "arxiv"
+    }
+  ]
+}

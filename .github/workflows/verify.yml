@@ -1,0 +1,134 @@
+name: Verify Lean 4 Proof & Adversarial Traces
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lean 4 via elan (lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Show Lean toolchain
+        run: lean --version
+
+      - name: Run Lean 4 static scan, full compile, and nonce-signed axiom audit
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, secrets, subprocess, sys, tempfile
+
+          src_path = pathlib.Path("CrossChainProtocol.lean")
+          src = src_path.read_text(encoding="utf-8")
+
+          # Strip comments/strings for forbidden token check
+          def strip_comments_and_strings(text: str) -> str:
+              out, i, n, depth = [], 0, len(text), 0
+              while i < n:
+                  two = text[i:i+2]
+                  if depth:
+                      if two == "/-": depth += 1; i += 2; continue
+                      if two == "-/": depth -= 1; i += 2; continue
+                      out.append("\n" if text[i] == "\n" else " "); i += 1; continue
+                  if two == "/-": depth = 1; i += 2; continue
+                  if two == "--":
+                      j = text.find("\n", i)
+                      i = n if j < 0 else j
+                      continue
+                  if text[i] == '"':
+                      i += 1
+                      while i < n and text[i] != '"':
+                          i += 2 if text[i] == "\\" else 1
+                      i += 1; out.append('""'); continue
+                  out.append(text[i]); i += 1
+              return "".join(out)
+
+          code = strip_comments_and_strings(src)
+          for rx in [
+              r"(?<![\w.'])sorry(?![\w'])",
+              r"(?<![\w.'])admit(?![\w'])",
+              r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|noncomputable|unsafe|partial|scoped)[ \t]+)*axiom(?![\w'])",
+              r"(?<![\w.'])unsafe(?![\w'])",
+              r"(?<![\w.'])implemented_by(?![\w'])",
+              r"(?<![\w.'])extern(?![\w'])",
+              r"debug\.skipKernelTC",
+              r"(?m)^[ \t]*#exit(?![\w'])",
+              r"(?m)^[ \t]*prelude(?![\w'])",
+              r"(?<![\w.'])native_decide(?![\w'])",
+          ]:
+              if re.search(rx, code):
+                  print(f"Forbidden pattern matched: {rx}", file=sys.stderr)
+                  sys.exit(1)
+
+          for m in re.finditer(r"(?m)^[ \t]*import[ \t]+([^\n]+)", code):
+              print(f"Unexpected import in zero-import proof: {m.group(1)}", file=sys.stderr)
+              sys.exit(1)
+
+          nonce = secrets.token_hex(16)
+          audit = f"""
+          open Lean Elab Command in
+          #eval show CommandElabM Unit from do
+            let env ← getEnv
+            let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+            let mut bad : Array String := #[]
+            let mut n : Nat := 0
+            for (c, _) in env.constants.map₂.toList do
+              n := n + 1
+              let axs ← _root_.Lean.collectAxioms c
+              for a in axs do
+                unless allowed.contains a do
+                  bad := bad.push s!"{{c}} uses {{a}}"
+            if bad.isEmpty then
+              IO.println s!"UNSOLVED_AXIOMS_OK {nonce} decls={{n}}"
+            else
+              for b in bad do
+                IO.println s!"UNSOLVED_BAD_AXIOM {nonce} {{b}}"
+          """
+          with tempfile.TemporaryDirectory() as td:
+              tmp = pathlib.Path(td) / "Audit.lean"
+              tmp.write_text("import Lean\n" + src.rstrip() + "\n" + audit, encoding="utf-8")
+              proc = subprocess.run(["lean", str(tmp)], capture_output=True, text=True, check=False)
+          out = (proc.stdout or "") + (proc.stderr or "")
+          print(out)
+          if proc.returncode != 0:
+              sys.exit(proc.returncode)
+          if re.search(rf"UNSOLVED_BAD_AXIOM {nonce}", out):
+              sys.exit(1)
+          if not re.search(rf"UNSOLVED_AXIOMS_OK {nonce} decls=(\d+)", out):
+              print("Missing signed axiom audit line", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Run deterministic exact-numeric & adversarial trace verifier
+        run: |
+          python3 verify_adversarial_traces.py > /tmp/trace_out.json
+          python3 -c '
+          import json
+          r = json.load(open("/tmp/trace_out.json"))
+          assert r["all_criteria_passed"] is True
+          print("All ARXC-30015-B1 trace criteria passed:", {
+              "grid_points": r["criterion_1_free_option_elimination"]["grid_points"],
+              "traces_per_mode": r["criterion_2_fee_spike_liveness"]["traces_tested_per_mode"],
+              "max_bumps": r["criterion_2_fee_spike_liveness"]["max_bumps_observed"],
+              "max_bcas_1x_ratio": r["criterion_3_anti_draining_symmetry"]["max_bcas_1x_asymmetry_ratio"],
+          })
+          '
