@@ -1,6 +1,11 @@
 # ARXC-30015 — Formal Lean 4.36.0 Resolution & Adversarial Trace Verifier for Cross-Chain Atomic Swaps
 
 [![Verify Lean 4 Proof & Adversarial Traces](https://github.com/sntntHb/arxc-30015-cross-chain-bcas/actions/workflows/verify.yml/badge.svg)](https://github.com/sntntHb/arxc-30015-cross-chain-bcas/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24692269.svg)](https://doi.org/10.5281/zenodo.24692269)
+
+- **Zenodo Archive (`v1.0.0`):** `10.5281/zenodo.24692269` ([https://zenodo.org/records/24692269](https://zenodo.org/records/24692269))
+- **Zenodo Concept DOI (all versions):** `10.5281/zenodo.24692268` ([https://doi.org/10.5281/zenodo.24692268](https://doi.org/10.5281/zenodo.24692268))
+- **Unsolved Science PR:** [`Okidoki9903/unsolved-science#2355`](https://github.com/Okidoki9903/unsolved-science/pull/2355)
 
 Machine-checked **Lean 4.36.0** formalization ([`CrossChainProtocol.lean`](CrossChainProtocol.lean)) and deterministic exact-rational / adversarial trace verifier ([`verify_adversarial_traces.py`](verify_adversarial_traces.py)) resolving the formally verifiable protocol and economic core (**Sections 3 & 5**) of:
 
